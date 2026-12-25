@@ -70,7 +70,11 @@ sub _build_constraint {
 }
 
 sub can_be_inlined {
-    !!1;
+    my $value = $_[0]->value;
+
+    # The inlined check writes the number into the code: not possible for Inf and NaN,
+    # nor for a number which does not survive being written in decimal
+    return !defined $value || ( $value - $value == 0 && "$value" + 0 == $value );
 }
 
 sub inline_check {
