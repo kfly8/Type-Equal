@@ -7,6 +7,8 @@ our $VERSION = "v0.30.0";
 
 use parent qw( Type::Tiny );
 
+use B ();
+
 sub _croak ($;@) { require Error::TypeTiny; goto \&Error::TypeTiny::croak }
 
 sub new {
@@ -59,8 +61,8 @@ sub can_be_inlined {
 sub inline_check {
     my $self = shift;
 
-    my $value = $self->value;
-    my $code = "(defined($_[0]) && $_[0] eq '$value')";
+    my $literal = B::perlstring($self->value);
+    my $code = "(defined($_[0]) && $_[0] eq $literal)";
 
     return "do { $Type::Tiny::SafePackage $code }"
         if $Type::Tiny::AvoidCallbacks; ## no critic (Variables::ProhibitPackageVars)
