@@ -1,8 +1,9 @@
 package Type::Tiny::NumEqu;
+use 5.024000;
 use strict;
 use warnings;
 
-our $VERSION = "0.03";
+our $VERSION = "v0.30.0";
 
 use parent qw( Type::Tiny );
 
