@@ -12,7 +12,7 @@ sub constraint_of {
 
 # `check` runs the inlined code, `constraint` the Perl one: they must agree
 for my $type ( Eq, Equ ) {
-    for my $value ( q{it's}, q{a\\\\b}, q{'}, q{\\}, '$x @y', "\x{100}\n" ) {
+    for my $value ( q{it's}, q{a\\\\b}, q{'}, q{\\}, '$x @y', "\x{100}\n", '' ) {
         my $t = $type->of($value);
         ok $t->check($value), $t->name . " accepts its value $value";
         ok !$t->check("${value}x"), $t->name . ' rejects another string';
@@ -23,7 +23,7 @@ for my $type ( Eq, Equ ) {
 }
 
 for my $type ( NumEq, NumEqu ) {
-    for my $value ( 1 / 3, 1 / 26, 9**9**9, -9**9**9, 0.1, 100 ) {
+    for my $value ( 1 / 3, 1 / 26, 9**9**9, -9**9**9, 0.1, 100, 0 ) {
         my $t = $type->of($value);
         ok $t->check($value), $t->name . " accepts its value $value";
         ok !$t->check(2), $t->name . " of $value rejects another number";
@@ -31,6 +31,9 @@ for my $type ( NumEq, NumEqu ) {
         ok !constraint_of($t, 2), '... for both';
         ok !constraint_of($t, undef), '... and undef';
     }
+
+    ok $type->of(100)->check('100.0'), 'the same number as another string';
+    ok constraint_of($type->of(100), '100.0'), '... also for the constraint';
 
     ok $type->of($_)->can_be_inlined, "$_ can be inlined" for 0, 0.1, 100, -1;
     ok !$type->of($_)->can_be_inlined, "$_ cannot be inlined" for 1 / 3, 9**9**9, -9**9**9;
